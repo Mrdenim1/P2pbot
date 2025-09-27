@@ -11,6 +11,7 @@ from okx_p2p_scanner import OKXPTCPScanner
 from binance_spot_scanner import BinanceSpotScanner
 from data_manager import DataManager
 from market_analyzer import MarketAnalyzer
+from telegram_notifications import get_telegram_notifier, configure_telegram
 
 def safe_datetime_format(dt_value, format_str='%m/%d %H:%M'):
     """Safely format datetime value whether it's a datetime object or ISO string"""
@@ -55,6 +56,12 @@ if 'binance_scanner' not in st.session_state:
     st.session_state.full_scan_active = False
     st.session_state.last_full_scan_stats = None
     st.session_state.active_tab = 'binance_p2p'
+    # Telegram notifications
+    st.session_state.telegram_notifier = get_telegram_notifier()
+    st.session_state.telegram_enabled = False
+    st.session_state.telegram_bot_token = ''
+    st.session_state.telegram_chat_id = ''
+    st.session_state.telegram_min_spread = 1.0
 
 def check_alert_thresholds(spread_data):
     """Check if spread data triggers any alerts"""
@@ -78,6 +85,39 @@ def check_alert_thresholds(spread_data):
         st.session_state.alert_history.insert(0, alert)
         if len(st.session_state.alert_history) > 50:
             st.session_state.alert_history = st.session_state.alert_history[:50]
+
+        # Send Telegram notification if enabled and configured
+        if (st.session_state.telegram_enabled and 
+            hasattr(st.session_state, 'telegram_configured') and 
+            st.session_state.telegram_configured and
+            abs(spread_percentage) >= st.session_state.telegram_min_spread):
+            
+            try:
+                # Prepare data for Telegram notification
+                telegram_data = {
+                    'asset': st.session_state.selected_asset,
+                    'fiat': st.session_state.selected_fiat,
+                    'spread_percentage': spread_percentage,
+                    'buy_price': spread_data['buy_offer']['price'],
+                    'sell_price': spread_data['sell_offer']['price'],
+                    'buy_platform': spread_data.get('market', 'P2P'),
+                    'sell_platform': spread_data.get('market', 'P2P')
+                }
+                
+                # Send the alert
+                result = st.session_state.telegram_notifier.send_arbitrage_alert(
+                    telegram_data, 
+                    market_type=spread_data.get('market', 'P2P'),
+                    min_spread_threshold=st.session_state.telegram_min_spread
+                )
+                
+                if result['success']:
+                    print(f"✅ Telegram alert sent for {spread_percentage:.2f}% spread")
+                else:
+                    print(f"❌ Telegram alert failed: {result['error']}")
+                    
+            except Exception as e:
+                print(f"❌ Error sending Telegram alert: {str(e)}")
 
         pair = spread_data.get('pair', 'USDT/PEN')
         fiat_symbol = spread_data.get('fiat', 'PEN')
@@ -291,6 +331,96 @@ with st.sidebar:
         )
 
         st.info(f"🎯 Alert range: {st.session_state.alert_threshold_min:.1f}% - {st.session_state.alert_threshold_max:.1f}%")
+
+    # Telegram Notifications
+    st.divider()
+    st.header("📱 Telegram Alerts")
+    
+    st.session_state.telegram_enabled = st.checkbox(
+        "Enable Telegram Notifications",
+        value=st.session_state.telegram_enabled,
+        help="Get arbitrage alerts sent to your Telegram"
+    )
+    
+    if st.session_state.telegram_enabled:
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            new_bot_token = st.text_input(
+                "Bot Token:",
+                value=st.session_state.telegram_bot_token,
+                type="password",
+                help="Create a bot with @BotFather and get the token"
+            )
+            
+        with col2:
+            new_chat_id = st.text_input(
+                "Chat ID:",
+                value=st.session_state.telegram_chat_id,
+                help="Get your chat ID from @userinfobot"
+            )
+        
+        # Update credentials if changed
+        if new_bot_token != st.session_state.telegram_bot_token or new_chat_id != st.session_state.telegram_chat_id:
+            st.session_state.telegram_bot_token = new_bot_token
+            st.session_state.telegram_chat_id = new_chat_id
+            
+            if new_bot_token and new_chat_id:
+                try:
+                    result = configure_telegram(new_bot_token, new_chat_id)
+                    if result['success']:
+                        st.success("✅ Telegram connected successfully!")
+                        st.session_state.telegram_configured = True
+                    else:
+                        st.error(f"❌ Telegram connection failed: {result['error']}")
+                        st.session_state.telegram_configured = False
+                except Exception as e:
+                    st.error(f"❌ Error configuring Telegram: {str(e)}")
+                    st.session_state.telegram_configured = False
+        
+        # Test connection button
+        if st.session_state.telegram_bot_token and st.session_state.telegram_chat_id:
+            col1, col2 = st.columns(2)
+            with col1:
+                if st.button("🧪 Test Connection"):
+                    try:
+                        result = st.session_state.telegram_notifier.test_connection()
+                        if result['success']:
+                            st.success("✅ Test message sent!")
+                        else:
+                            st.error(f"❌ Test failed: {result['error']}")
+                    except Exception as e:
+                        st.error(f"❌ Test error: {str(e)}")
+            
+            with col2:
+                st.session_state.telegram_min_spread = st.number_input(
+                    "Min Spread %:",
+                    min_value=0.1,
+                    max_value=10.0,
+                    value=st.session_state.telegram_min_spread,
+                    step=0.1,
+                    format="%.1f",
+                    help="Minimum spread percentage for Telegram alerts"
+                )
+        
+        # Instructions
+        with st.expander("📋 Setup Instructions"):
+            st.markdown("""
+            **Step 1: Create a Telegram Bot**
+            1. Open Telegram and search for `@BotFather`
+            2. Send `/newbot` and follow the instructions
+            3. Copy the bot token (looks like: `123456789:ABCdefGHIjklMNOpqrsTUVwxyz`)
+            
+            **Step 2: Get Your Chat ID**
+            1. Search for `@userinfobot` in Telegram
+            2. Send `/start` to get your Chat ID
+            3. Copy the number (looks like: `123456789`)
+            
+            **Step 3: Test Connection**
+            1. Enter both values above
+            2. Click 'Test Connection'
+            3. You should receive a test message!
+            """)
 
 # Main content tabs
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
