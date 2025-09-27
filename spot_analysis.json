@@ -1,0 +1,18 @@
+[
+  {
+    "timestamp": "2025-09-27T15:15:22.069814",
+    "analysis_data": {
+      "timestamp": "2025-09-27T15:15:22.069794",
+      "asset": "USDT",
+      "fiat": "PEN",
+      "spot_price": 3.5,
+      "analysis_type": "spot_premium",
+      "binance_p2p_price": 3.531,
+      "binance_premium": 0.8857142857142897,
+      "binance_buy_price": 3.543,
+      "binance_sell_price": 3.519,
+      "arbitrage_opportunities": [],
+      "opportunity_count": 0
+    }
+  }
+]
