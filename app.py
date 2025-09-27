@@ -314,10 +314,15 @@ with tab1:
             'Sell Price': f"{spread['spread_data']['fiat']} {spread['spread_data']['sell_offer']['price']:.4f}",
             'Spread %': f"{spread['spread_data']['spread_percentage']:.3f}%",
             'Buy Trader': spread['spread_data']['buy_offer']['trader'],
-            'Sell Trader': spread['spread_data']['sell_offer']['trader']
+            'Sell Trader': spread['spread_data']['sell_offer']['trader'],
+            'Buy Link': spread['spread_data']['buy_offer']['link'],
+            'Sell Link': spread['spread_data']['sell_offer']['link']
         } for spread in latest_binance])
         
-        st.dataframe(df_binance, use_container_width=True, hide_index=True)
+        st.dataframe(df_binance, width='stretch', hide_index=True, column_config={
+            'Buy Link': st.column_config.LinkColumn('Buy Link', display_text='🔗 Buy'),
+            'Sell Link': st.column_config.LinkColumn('Sell Link', display_text='🔗 Sell')
+        })
         
         # Show best current spread
         if latest_binance:
@@ -345,10 +350,15 @@ with tab2:
             'Sell Price': f"{spread['spread_data']['fiat']} {spread['spread_data']['sell_offer']['price']:.4f}",
             'Spread %': f"{spread['spread_data']['spread_percentage']:.3f}%",
             'Buy Trader': spread['spread_data']['buy_offer']['trader'],
-            'Sell Trader': spread['spread_data']['sell_offer']['trader']
+            'Sell Trader': spread['spread_data']['sell_offer']['trader'],
+            'Buy Link': spread['spread_data']['buy_offer']['link'],
+            'Sell Link': spread['spread_data']['sell_offer']['link']
         } for spread in latest_okx])
         
-        st.dataframe(df_okx, use_container_width=True, hide_index=True)
+        st.dataframe(df_okx, width='stretch', hide_index=True, column_config={
+            'Buy Link': st.column_config.LinkColumn('Buy Link', display_text='🔗 Buy'),
+            'Sell Link': st.column_config.LinkColumn('Sell Link', display_text='🔗 Sell')
+        })
         
         # Show best current spread
         if latest_okx:
@@ -420,7 +430,7 @@ with tab3:
         
         if arbitrage_ops:
             df_arbitrage = pd.DataFrame(arbitrage_ops)
-            st.dataframe(df_arbitrage, use_container_width=True, hide_index=True)
+            st.dataframe(df_arbitrage, width='stretch', hide_index=True)
         else:
             st.info("No arbitrage opportunities detected. Opportunities appear when P2P prices are significantly different from spot prices.")
             
@@ -493,7 +503,7 @@ with tab4:
             
             fig = px.line(df_chart, x='Time', y='Spread %', color='Market',
                          title='Spread Comparison Across Markets')
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
     else:
         st.info("Need data from both Binance and OKX markets for cross-market analysis. Click 'Quick Scan' to gather data.")
 
@@ -589,12 +599,12 @@ with tab6:
         if not df_performance.empty:
             fig = px.scatter(df_performance, x='Time', y='Spread %', color='Market',
                            title='Spread Performance Over Time (24h)')
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width='stretch')
             
             # Best spreads summary
             st.subheader("🏆 Best Spreads (24h)")
             best_spreads = df_performance.nlargest(5, 'Spread %')
-            st.dataframe(best_spreads, use_container_width=True, hide_index=True)
+            st.dataframe(best_spreads, width='stretch', hide_index=True)
     else:
         st.info("No recent data available for analytics. Start scanning to generate analytics data.")
 
