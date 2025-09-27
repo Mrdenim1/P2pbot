@@ -12,6 +12,9 @@ from binance_spot_scanner import BinanceSpotScanner
 from data_manager import DataManager
 from market_analyzer import MarketAnalyzer
 from telegram_notifications import get_telegram_notifier, configure_telegram
+from streamlit_autorefresh import st_autorefresh
+
+st_autorefresh(interval=5000, key="refresh")
 
 def safe_datetime_format(dt_value, format_str='%m/%d %H:%M'):
     """Safely format datetime value whether it's a datetime object or ISO string"""
@@ -449,7 +452,7 @@ with tab1:
             'Sell Link': spread['spread_data']['sell_offer']['link']
         } for spread in latest_binance])
         
-        st.dataframe(df_binance, width='stretch', hide_index=True, column_config={
+        st.dataframe(df_binance, use_container_width=True, hide_index=True, column_config={
             'Buy Link': st.column_config.LinkColumn('Buy Link', display_text='🔗 Buy'),
             'Sell Link': st.column_config.LinkColumn('Sell Link', display_text='🔗 Sell')
         })
@@ -485,7 +488,7 @@ with tab2:
             'Sell Link': spread['spread_data']['sell_offer']['link']
         } for spread in latest_okx])
         
-        st.dataframe(df_okx, width='stretch', hide_index=True, column_config={
+        st.dataframe(df_okx, use_container_width=True, hide_index=True, column_config={
             'Buy Link': st.column_config.LinkColumn('Buy Link', display_text='🔗 Buy'),
             'Sell Link': st.column_config.LinkColumn('Sell Link', display_text='🔗 Sell')
         })
@@ -734,7 +737,7 @@ with tab6:
             # Best spreads summary
             st.subheader("🏆 Best Spreads (24h)")
             best_spreads = df_performance.nlargest(5, 'Spread %')
-            st.dataframe(best_spreads, width='stretch', hide_index=True)
+            st.dataframe(best_spreads, use_container_width=True, hide_index=True)
     else:
         st.info("No recent data available for analytics. Start scanning to generate analytics data.")
 
