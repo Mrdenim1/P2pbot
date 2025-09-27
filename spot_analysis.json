@@ -14,5 +14,92 @@
       "arbitrage_opportunities": [],
       "opportunity_count": 0
     }
+  },
+  {
+    "timestamp": "2025-09-27T15:37:42.222404",
+    "analysis_data": {
+      "timestamp": "2025-09-27T15:37:42.222383",
+      "asset": "USDT",
+      "fiat": "PEN",
+      "spot_price": 3.5,
+      "analysis_type": "spot_premium",
+      "binance_p2p_price": 3.5305,
+      "binance_premium": 0.8714285714285706,
+      "binance_buy_price": 3.542,
+      "binance_sell_price": 3.519,
+      "okx_p2p_price": 3.7284,
+      "okx_premium": 6.52571428571429,
+      "okx_buy_price": 3.861,
+      "okx_sell_price": 3.5958,
+      "arbitrage_opportunities": [
+        {
+          "type": "spot_to_p2p",
+          "market": "OKX P2P",
+          "action": "Buy Spot, Sell P2P",
+          "profit_percentage": 6.52571428571429,
+          "spot_price": 3.5,
+          "p2p_price": 3.5958
+        }
+      ],
+      "opportunity_count": 1
+    }
+  },
+  {
+    "timestamp": "2025-09-27T15:40:13.737612",
+    "analysis_data": {
+      "timestamp": "2025-09-27T15:40:13.737583",
+      "asset": "USDT",
+      "fiat": "PEN",
+      "spot_price": 3.5,
+      "analysis_type": "spot_premium",
+      "binance_p2p_price": 3.5309999999999997,
+      "binance_premium": 0.885714285714277,
+      "binance_buy_price": 3.542,
+      "binance_sell_price": 3.52,
+      "okx_p2p_price": 3.7382999999999997,
+      "okx_premium": 6.808571428571421,
+      "okx_buy_price": 3.8171,
+      "okx_sell_price": 3.6595,
+      "arbitrage_opportunities": [
+        {
+          "type": "spot_to_p2p",
+          "market": "OKX P2P",
+          "action": "Buy Spot, Sell P2P",
+          "profit_percentage": 6.808571428571421,
+          "spot_price": 3.5,
+          "p2p_price": 3.6595
+        }
+      ],
+      "opportunity_count": 1
+    }
+  },
+  {
+    "timestamp": "2025-09-27T15:42:07.422580",
+    "analysis_data": {
+      "timestamp": "2025-09-27T15:42:07.422552",
+      "asset": "USDT",
+      "fiat": "PEN",
+      "spot_price": 3.5,
+      "analysis_type": "spot_premium",
+      "binance_p2p_price": 3.5305,
+      "binance_premium": 0.8714285714285706,
+      "binance_buy_price": 3.541,
+      "binance_sell_price": 3.52,
+      "okx_p2p_price": 3.7670000000000003,
+      "okx_premium": 7.628571428571439,
+      "okx_buy_price": 3.9094,
+      "okx_sell_price": 3.6246,
+      "arbitrage_opportunities": [
+        {
+          "type": "spot_to_p2p",
+          "market": "OKX P2P",
+          "action": "Buy Spot, Sell P2P",
+          "profit_percentage": 7.628571428571439,
+          "spot_price": 3.5,
+          "p2p_price": 3.6246
+        }
+      ],
+      "opportunity_count": 1
+    }
   }
 ]
