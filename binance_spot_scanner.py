@@ -139,7 +139,7 @@ class BinanceSpotScanner:
         except Exception as e:
             print(f"Error getting exchange rate {from_currency}/{to_currency}: {str(e)}")
             # Return hardcoded approximate rates as fallback
-            approximate_rates = {
+            approximate_rates: Dict[tuple[str, str], float] = {
                 ('USD', 'PEN'): 3.75,   # Approximate USD to PEN
                 ('USD', 'ARS'): 350.0,  # Approximate USD to ARS
                 ('USD', 'COP'): 4000.0, # Approximate USD to COP
